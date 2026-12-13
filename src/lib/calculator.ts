@@ -78,18 +78,24 @@ export interface CalculatorInput {
   outputFormat: OutputFormat;
   requireMcp: boolean;
   includeSelfHosted: boolean;
+  usableRagMode: boolean;
+  llmInputPricePer1M: number;
 }
 
 export interface CostResult {
   provider: Provider;
   monthlyCost: number;
+  apiMonthlyCost: number;
+  llmTokenMonthlyCost: number;
   effectivePer1k: number;
   recommendedTier: string;
   totalUnitsNeeded: number;
   effectiveMultiplier: number;
+  avgTokensPerPage: number;
   breakdown: string;
   benchmark: BenchmarkMetric;
   effectiveSuccessRate: number;
+  unusableOnTarget: boolean;
   suitabilityWarning?: string;
 }
 
@@ -215,14 +221,49 @@ export function calculateProviderCost(
     breakdown = `$${vpsCost} VPS + $${proxyCost.toFixed(2)} residential proxy est. (excludes DevOps maintenance time)`;
   }
 
-  // Round cleanly
-  monthlyCost = Number(monthlyCost.toFixed(2));
+  // Round raw API cost cleanly
+  const apiMonthlyCost = Number(monthlyCost.toFixed(2));
+  const avgTokensPerPage = benchmark.avgTokensPerPage ?? AVG_TOKENS_PER_PAGE;
+  const llmTokenMonthlyCost = input.usableRagMode
+    ? Number(
+        (
+          ((monthlyPages * avgTokensPerPage) / 1_000_000) *
+          input.llmInputPricePer1M
+        ).toFixed(2)
+      )
+    : 0;
+
+  let finalMonthlyCost = apiMonthlyCost;
+  let unusableOnTarget = false;
+
+  if (input.usableRagMode) {
+    if (effectiveSuccessRate <= 0) {
+      unusableOnTarget = true;
+      finalMonthlyCost = Number.POSITIVE_INFINITY;
+      breakdown = `Unusable on ${difficulty.toUpperCase()} (0% live pass rate — fake 200 stubs / timeouts pollute RAG index)`;
+    } else {
+      const passFraction = effectiveSuccessRate / 100;
+      finalMonthlyCost = Number(
+        ((apiMonthlyCost + llmTokenMonthlyCost) / passFraction).toFixed(2)
+      );
+      breakdown = `($${apiMonthlyCost.toFixed(2)} API + $${llmTokenMonthlyCost.toFixed(
+        2
+      )} LLM @ ${avgTokensPerPage.toLocaleString()} tok/pg) ÷ ${effectiveSuccessRate}% pass = $${finalMonthlyCost.toFixed(
+        2
+      )}/mo`;
+    }
+  }
+
   const effectivePer1k =
-    monthlyPages > 0 ? Number(((monthlyCost / monthlyPages) * 1000).toFixed(2)) : 0;
+    !unusableOnTarget && monthlyPages > 0
+      ? Number(((finalMonthlyCost / monthlyPages) * 1000).toFixed(2))
+      : Number.POSITIVE_INFINITY;
 
   let suitabilityWarning: string | undefined;
-  if (effectiveSuccessRate < 75) {
-    suitabilityWarning = `Low reliability (${effectiveSuccessRate}%) on ${difficulty.toUpperCase()} targets — expect retries or blocks.`;
+  if (unusableOnTarget) {
+    suitabilityWarning = `0% live pass rate on ${difficulty.toUpperCase()} targets (WAF stub / timeout) — unsuitable without upgrading to an enterprise unlocker or stealth proxy tier.`;
+  } else if (effectiveSuccessRate < 75) {
+    suitabilityWarning = `Low reliability (${effectiveSuccessRate}%) on ${difficulty.toUpperCase()} targets — expect retries or silent RAG index pollution.`;
   } else if (outputFormat === "json" && !provider.features.nativeJson) {
     suitabilityWarning =
       "No native JSON schema extraction — requires your own LLM post-processing call.";
@@ -230,14 +271,18 @@ export function calculateProviderCost(
 
   return {
     provider,
-    monthlyCost,
+    monthlyCost: finalMonthlyCost,
+    apiMonthlyCost,
+    llmTokenMonthlyCost,
     effectivePer1k,
     recommendedTier,
     totalUnitsNeeded,
     effectiveMultiplier,
+    avgTokensPerPage,
     breakdown,
     benchmark,
     effectiveSuccessRate,
+    unusableOnTarget,
     suitabilityWarning,
   };
 }
@@ -250,7 +295,9 @@ export function calculateAll(input: CalculatorInput): CostResult[] {
   })
     .map((p) => calculateProviderCost(p, input))
     .sort((a, b) => {
-      // Slightly penalize providers with <70% reliability on hard targets so broken options don't falsely "win"
+      if (a.unusableOnTarget !== b.unusableOnTarget) {
+        return a.unusableOnTarget ? 1 : -1;
+      }
       const aReliable = a.effectiveSuccessRate >= 80 ? 0 : 1;
       const bReliable = b.effectiveSuccessRate >= 80 ? 0 : 1;
       if (aReliable !== bReliable) return aReliable - bReliable;
@@ -283,6 +330,7 @@ export function getComparisonPairBySlug(slug: string): ComparisonPair | undefine
 }
 
 export function formatCurrency(amount: number): string {
+  if (!Number.isFinite(amount)) return "Unusable";
   if (amount === 0) return "$0";
   if (amount < 10) return `$${amount.toFixed(2)}`;
   return `$${Math.round(amount).toLocaleString()}`;

@@ -88,12 +88,20 @@ function pagesToSlider(pages: number): number {
   return ((Math.log10(clamped) - minLog) / (maxLog - minLog)) * 100;
 }
 
+const LLM_TIERS = [
+  { label: "Flash / Mini ($0.15/1M)", price: 0.15 },
+  { label: "Frontier ($2.50/1M)", price: 2.5 },
+  { label: "Reasoning ($5.00/1M)", price: 5.0 },
+];
+
 export default function CalculatorApp() {
   const [monthlyPages, setMonthlyPages] = useState<number>(50000);
   const [difficulty, setDifficulty] = useState<Difficulty>("antibot");
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("markdown");
   const [requireMcp, setRequireMcp] = useState<boolean>(false);
   const [includeSelfHosted, setIncludeSelfHosted] = useState<boolean>(true);
+  const [usableRagMode, setUsableRagMode] = useState<boolean>(true);
+  const [llmInputPricePer1M, setLlmInputPricePer1M] = useState<number>(2.5);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -105,12 +113,24 @@ export default function CalculatorApp() {
         outputFormat,
         requireMcp,
         includeSelfHosted,
+        usableRagMode,
+        llmInputPricePer1M,
       }),
-    [monthlyPages, difficulty, outputFormat, requireMcp, includeSelfHosted]
+    [
+      monthlyPages,
+      difficulty,
+      outputFormat,
+      requireMcp,
+      includeSelfHosted,
+      usableRagMode,
+      llmInputPricePer1M,
+    ]
   );
 
   const maxCost = useMemo(() => {
-    const valid = results.map((r) => r.monthlyCost).filter((c) => c > 0);
+    const valid = results
+      .map((r) => r.monthlyCost)
+      .filter((c) => Number.isFinite(c) && c > 0);
     return valid.length ? Math.max(...valid) : 100;
   }, [results]);
 
@@ -215,7 +235,20 @@ export default function CalculatorApp() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setUsableRagMode(!usableRagMode)}
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  usableRagMode
+                    ? "border-amber-400/80 bg-amber-500/15 text-amber-200"
+                    : "border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-600"
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5" />
+                Cost per Usable RAG Page (API + LLM Tokens ÷ Pass%)
+              </button>
+
               <button
                 type="button"
                 onClick={() => setRequireMcp(!requireMcp)}
@@ -239,9 +272,31 @@ export default function CalculatorApp() {
                 }`}
               >
                 <Cpu className="h-3.5 w-3.5" />
-                Show Crawl4AI Self-Hosted Break-Even
+                Crawl4AI Break-Even
               </button>
             </div>
+
+            {usableRagMode && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs">
+                <span className="text-amber-200/90 font-medium">
+                  Downstream LLM Input Rate:
+                </span>
+                {LLM_TIERS.map((tier) => (
+                  <button
+                    key={tier.price}
+                    type="button"
+                    onClick={() => setLlmInputPricePer1M(tier.price)}
+                    className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition ${
+                      llmInputPricePer1M === tier.price
+                        ? "bg-amber-400 text-slate-950 font-semibold"
+                        : "bg-slate-800/80 text-slate-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {tier.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -438,29 +493,56 @@ export default function CalculatorApp() {
 
                   {/* Cost & Visual Bar */}
                   <div className="lg:col-span-3">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-mono text-xl font-bold text-white">
-                        {formatCurrency(item.monthlyCost)}
-                      </span>
-                      <span className="font-mono text-xs text-slate-400">
-                        (${item.effectivePer1k.toFixed(2)}/1k)
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full ${
-                          idx === 0 ? "bg-emerald-400" : "bg-sky-500/80"
-                        }`}
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-                    <div className="mt-1 text-[11px] text-slate-400">
-                      Plan: <span className="text-slate-300">{item.recommendedTier}</span> ·{" "}
-                      <span className="font-mono text-slate-300">
-                        {item.effectiveMultiplier}x
-                      </span>{" "}
-                      multiplier
-                    </div>
+                    {item.unusableOnTarget ? (
+                      <div>
+                        <span className="inline-block rounded-md border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 font-mono text-xs font-bold text-rose-300">
+                          Unusable (0% live pass)
+                        </span>
+                        <div className="mt-1 text-[11px] text-slate-400">
+                          Raw API: {formatCurrency(item.apiMonthlyCost)}/mo · blocked on {difficulty.toUpperCase()}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-xl font-bold text-white">
+                            {formatCurrency(item.monthlyCost)}
+                          </span>
+                          <span className="font-mono text-xs text-slate-400">
+                            (${item.effectivePer1k.toFixed(2)}/1k{usableRagMode ? " usable" : ""})
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${
+                              idx === 0 ? "bg-emerald-400" : "bg-sky-500/80"
+                            }`}
+                            style={{ width: `${barWidth}%` }}
+                          />
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-400">
+                          {usableRagMode ? (
+                            <>
+                              API {formatCurrency(item.apiMonthlyCost)} + LLM{" "}
+                              {formatCurrency(item.llmTokenMonthlyCost)} (
+                              {(item.avgTokensPerPage / 1000).toFixed(1)}k tok)
+                            </>
+                          ) : (
+                            <>
+                              Plan:{" "}
+                              <span className="text-slate-300">
+                                {item.recommendedTier}
+                              </span>{" "}
+                              ·{" "}
+                              <span className="font-mono text-slate-300">
+                                {item.effectiveMultiplier}x
+                              </span>{" "}
+                              multiplier
+                            </>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Reliability & Latency */}

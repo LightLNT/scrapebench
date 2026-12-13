@@ -13,6 +13,7 @@ Usage:
   2. Run: python scripts/run_benchmark.py
 """
 
+import argparse
 import json
 import os
 import statistics
@@ -290,45 +291,66 @@ def call_provider(
     return None
 
 
-def _run_single_provider(provider_id: str) -> Tuple[str, List[Dict[str, Any]]]:
+def _run_single_provider(provider_id: str, runs_per_cell: int = 1) -> Tuple[str, List[Dict[str, Any]]]:
     runs: List[Dict[str, Any]] = []
     for target in TARGETS:
-        res = call_provider(provider_id, target["url"], target["difficulty"])
-        if res is None:
-            return provider_id, []
-        http_ok, status_code, elapsed_ms, raw_body = res
-        extracted = extract_provider_text(provider_id, raw_body) if http_ok else ""
-        blocked, reason = (
-            detect_soft_block(extracted, target["expected_keyword"])
-            if http_ok
-            else (True, f"http_{status_code}")
-        )
-        passed = http_ok and not blocked
-        tokens = estimate_tokens(extracted) if passed else 0
-        md_score = score_markdown_quality(extracted) if passed else 0.0
-
-        runs.append(
-            {
+        cell_passes = 0
+        cell_latencies: List[int] = []
+        last_entry: Optional[Dict[str, Any]] = None
+        for _ in range(max(1, runs_per_cell)):
+            res = call_provider(provider_id, target["url"], target["difficulty"])
+            if res is None:
+                return provider_id, []
+            http_ok, status_code, elapsed_ms, raw_body = res
+            extracted = extract_provider_text(provider_id, raw_body) if http_ok else ""
+            blocked, reason = (
+                detect_soft_block(extracted, target["expected_keyword"])
+                if http_ok
+                else (True, f"http_{status_code}")
+            )
+            passed = http_ok and not blocked
+            tokens = estimate_tokens(extracted) if passed else 0
+            md_score = score_markdown_quality(extracted) if passed else 0.0
+            if passed:
+                cell_passes += 1
+            cell_latencies.append(elapsed_ms)
+            last_entry = {
                 "provider": provider_id,
                 "targetId": target["id"],
                 "difficulty": target["difficulty"],
                 "passed": passed,
+                "passRatio": f"{cell_passes}/{runs_per_cell}",
                 "statusCode": status_code,
                 "reason": reason,
-                "latencyMs": elapsed_ms,
+                "latencyMs": int(statistics.median(cell_latencies)),
+                "latencyStdMs": int(statistics.stdev(cell_latencies)) if len(cell_latencies) > 1 else 0,
                 "approxTokens": tokens,
                 "markdownScore": md_score,
             }
-        )
-        print(
-            f"  [{provider_id}] {target['id']}: "
-            f"{'PASS' if passed else 'FAIL'} ({reason}) · {elapsed_ms}ms · ~{tokens} tok",
-            flush=True,
-        )
+        if last_entry is not None:
+            last_entry["passed"] = cell_passes > (runs_per_cell / 2.0)
+            last_entry["passRatio"] = f"{cell_passes}/{runs_per_cell}"
+            runs.append(last_entry)
+            print(
+                f"  [{provider_id}] {target['id']}: "
+                f"{'PASS' if last_entry['passed'] else 'FAIL'} ({last_entry['passRatio']} · {last_entry['reason']}) "
+                f"· {last_entry['latencyMs']}ms (±{last_entry['latencyStdMs']}ms) · ~{last_entry['approxTokens']} tok",
+                flush=True,
+            )
     return provider_id, runs
 
 
 def run() -> None:
+    parser = argparse.ArgumentParser(description="ScrapeBench Live Benchmark Runner")
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=int(os.getenv("BENCH_RUNS", "1")),
+        help="Number of repeated probes per (provider, target) cell for variance tracking",
+    )
+    args = parser.parse_args()
+    runs_per_cell = max(1, args.runs)
+
     load_dotenv()
 
     with BENCHMARK_FILE.open("r", encoding="utf-8") as f:
@@ -343,7 +365,10 @@ def run() -> None:
     ]
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        futures = {pool.submit(_run_single_provider, pid): pid for pid in provider_ids}
+        futures = {
+            pool.submit(_run_single_provider, pid, runs_per_cell): pid
+            for pid in provider_ids
+        }
         for fut in as_completed(futures):
             provider_id, runs = fut.result()
             if not runs:

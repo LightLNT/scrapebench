@@ -79,11 +79,15 @@ export default async function CompareDetailPage({ params }: PageProps) {
       ...sc,
       requireMcp: false,
       includeSelfHosted: true,
+      usableRagMode: false,
+      llmInputPricePer1M: 0,
     });
     const resB = calculateProviderCost(b, {
       ...sc,
       requireMcp: false,
       includeSelfHosted: true,
+      usableRagMode: false,
+      llmInputPricePer1M: 0,
     });
     const cheaper = resA.monthlyCost <= resB.monthlyCost ? a.name : b.name;
     const savings = Math.abs(resA.monthlyCost - resB.monthlyCost);
