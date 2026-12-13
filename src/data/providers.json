@@ -43,7 +43,7 @@
       "JSON schema extraction multiplies cost by 5x",
       "Can get pricey at >500k pages/mo compared to raw proxy scrapers"
     ],
-    "pythonSnippet": "from firecrawl import FirecrawlApp\n\napp = FirecrawlApp(api_key=\"fc-YOUR_API_KEY\")\nresult = app.scrape_url(\n    \"https://example.com\",\n    params={\"formats\": [\"markdown\"]}\n)\nprint(result[\"markdown\"][:500])"
+    "pythonSnippet": "import requests\n\nresp = requests.post(\n    \"https://api.firecrawl.dev/v2/scrape\",\n    headers={\"Authorization\": \"Bearer fc-YOUR_API_KEY\"},\n    json={\"url\": \"https://example.com\", \"formats\": [\"markdown\"]}\n)\nprint(resp.json()[\"data\"][\"markdown\"][:500])"
   },
   {
     "id": "bright-data",

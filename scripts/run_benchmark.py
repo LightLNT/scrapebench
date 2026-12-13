@@ -20,6 +20,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -87,7 +88,7 @@ BLOCK_SIGNATURES = [
     "captcha-delivery",
 ]
 
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 20
 
 
 def load_dotenv() -> None:
@@ -106,9 +107,9 @@ def load_dotenv() -> None:
 
 
 def detect_soft_block(body: str, expected_keyword: str) -> Tuple[bool, str]:
-    """Detect WAF/CAPTCHA soft blocks or missing JS-rendered content."""
-    if not body or len(body.strip()) < 120:
-        return True, "empty_or_tiny_response"
+    """Detect WAF/CAPTCHA soft blocks, stub pages, or missing JS-rendered content."""
+    if not body or len(body.strip()) < 400:
+        return True, "empty_or_waf_stub"
     lower = body.lower()
     for sig in BLOCK_SIGNATURES:
         if sig in lower[:4000]:
@@ -200,7 +201,7 @@ def call_provider(
         if not key:
             return None
         return _http_request(
-            "https://api.firecrawl.dev/v1/scrape",
+            "https://api.firecrawl.dev/v2/scrape",
             method="POST",
             headers={"Authorization": f"Bearer {key}"},
             json_body={"url": target_url, "formats": ["markdown"]},
@@ -289,6 +290,44 @@ def call_provider(
     return None
 
 
+def _run_single_provider(provider_id: str) -> Tuple[str, List[Dict[str, Any]]]:
+    runs: List[Dict[str, Any]] = []
+    for target in TARGETS:
+        res = call_provider(provider_id, target["url"], target["difficulty"])
+        if res is None:
+            return provider_id, []
+        http_ok, status_code, elapsed_ms, raw_body = res
+        extracted = extract_provider_text(provider_id, raw_body) if http_ok else ""
+        blocked, reason = (
+            detect_soft_block(extracted, target["expected_keyword"])
+            if http_ok
+            else (True, f"http_{status_code}")
+        )
+        passed = http_ok and not blocked
+        tokens = estimate_tokens(extracted) if passed else 0
+        md_score = score_markdown_quality(extracted) if passed else 0.0
+
+        runs.append(
+            {
+                "provider": provider_id,
+                "targetId": target["id"],
+                "difficulty": target["difficulty"],
+                "passed": passed,
+                "statusCode": status_code,
+                "reason": reason,
+                "latencyMs": elapsed_ms,
+                "approxTokens": tokens,
+                "markdownScore": md_score,
+            }
+        )
+        print(
+            f"  [{provider_id}] {target['id']}: "
+            f"{'PASS' if passed else 'FAIL'} ({reason}) · {elapsed_ms}ms · ~{tokens} tok",
+            flush=True,
+        )
+    return provider_id, runs
+
+
 def run() -> None:
     load_dotenv()
 
@@ -297,56 +336,29 @@ def run() -> None:
 
     updated_providers: List[str] = []
     live_runs: List[Dict[str, Any]] = []
+    only_raw = os.getenv("BENCH_ONLY", "").strip()
+    only_set = {x.strip() for x in only_raw.split(",") if x.strip()} if only_raw else None
+    provider_ids = [
+        pid for pid in data["results"].keys() if only_set is None or pid in only_set
+    ]
 
-    for provider_id, metrics in data["results"].items():
-        latencies: List[int] = []
-        md_scores: List[float] = []
-        token_counts: List[int] = []
-        bucket_outcomes: Dict[str, List[bool]] = {}
-        tested_provider = False
-
-        for target in TARGETS:
-            res = call_provider(provider_id, target["url"], target["difficulty"])
-            if res is None:
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(_run_single_provider, pid): pid for pid in provider_ids}
+        for fut in as_completed(futures):
+            provider_id, runs = fut.result()
+            if not runs:
                 continue
-            tested_provider = True
-            http_ok, status_code, elapsed_ms, raw_body = res
-            extracted = extract_provider_text(provider_id, raw_body) if http_ok else ""
-            blocked, reason = (
-                detect_soft_block(extracted, target["expected_keyword"])
-                if http_ok
-                else (True, f"http_{status_code}")
-            )
-            passed = http_ok and not blocked
-            tokens = estimate_tokens(extracted) if passed else 0
-            md_score = score_markdown_quality(extracted) if passed else 0.0
-
-            latencies.append(elapsed_ms)
-            if passed:
-                md_scores.append(md_score)
-                token_counts.append(tokens)
-            bucket_outcomes.setdefault(target["difficulty"], []).append(passed)
-
-            live_runs.append(
-                {
-                    "provider": provider_id,
-                    "targetId": target["id"],
-                    "difficulty": target["difficulty"],
-                    "passed": passed,
-                    "statusCode": status_code,
-                    "reason": reason,
-                    "latencyMs": elapsed_ms,
-                    "approxTokens": tokens,
-                    "markdownScore": md_score,
-                }
-            )
-            print(
-                f"  [{provider_id}] {target['id']}: "
-                f"{'PASS' if passed else 'FAIL'} ({reason}) · {elapsed_ms}ms · ~{tokens} tok"
-            )
-
-        if tested_provider and latencies:
+            metrics = data["results"][provider_id]
             updated_providers.append(provider_id)
+            live_runs.extend(runs)
+
+            latencies = [r["latencyMs"] for r in runs]
+            md_scores = [r["markdownScore"] for r in runs if r["passed"]]
+            token_counts = [r["approxTokens"] for r in runs if r["passed"]]
+            bucket_outcomes: Dict[str, List[bool]] = {}
+            for r in runs:
+                bucket_outcomes.setdefault(r["difficulty"], []).append(r["passed"])
+
             for diff, outcomes in bucket_outcomes.items():
                 rate = (sum(1 for x in outcomes if x) / len(outcomes)) * 100.0
                 metrics["successRate"][diff] = round(rate, 1)
@@ -362,25 +374,35 @@ def run() -> None:
             metrics["source"] = "live"
 
     if updated_providers:
+        existing_live = set(data["meta"].get("liveProviders", []))
+        merged_live = sorted(existing_live.union(updated_providers))
+        existing_runs = [
+            r for r in data.get("liveRuns", []) if r.get("provider") not in updated_providers
+        ]
+        merged_runs = sorted(
+            existing_runs + live_runs, key=lambda r: (r["provider"], r["targetId"])
+        )
         data["meta"]["status"] = "live_automated"
         data["meta"]["lastUpdated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        data["meta"]["liveProviders"] = updated_providers
+        data["meta"]["liveProviders"] = merged_live
         data["meta"]["note"] = (
-            f"Live benchmark data collected for {len(updated_providers)} provider(s): "
-            + ", ".join(updated_providers)
+            f"Live benchmark data collected for {len(merged_live)} provider(s): "
+            + ", ".join(merged_live)
         )
-        data["liveRuns"] = live_runs
+        data["liveRuns"] = merged_runs
         with BENCHMARK_FILE.open("w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
             f.write("\n")
         print(
-            f"\nSaved live benchmark telemetry for {updated_providers} -> src/data/benchmarks.json"
+            f"\nSaved live benchmark telemetry for {updated_providers} -> src/data/benchmarks.json",
+            flush=True,
         )
     else:
         print(
             "No provider API keys found in .env or environment.\n"
             "Tip: Copy .env.example to .env and add free API keys, or run:\n"
-            "  $env:BENCH_INCLUDE_KEYLESS_JINA='1'; python scripts/run_benchmark.py"
+            "  $env:BENCH_INCLUDE_KEYLESS_JINA='1'; python scripts/run_benchmark.py",
+            flush=True,
         )
 
 

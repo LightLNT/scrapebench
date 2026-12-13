@@ -1,87 +1,443 @@
 {
   "meta": {
-    "status": "baseline_reference",
+    "status": "live_automated",
     "lastUpdated": "2026-12-13",
-    "note": "Baseline reference figures for initial scaffold. Run scripts/run_benchmark.py with your free API keys via GitHub Actions to populate live weekly telemetry.",
+    "note": "Live benchmark data collected for 4 provider(s): firecrawl, jina-reader, scrapingbee, tavily",
     "targets": [
-      { "id": "static-docs", "label": "Static Docs (HTML)", "difficulty": "static" },
-      { "id": "spa-dynamic", "label": "React/Next SPA (JS)", "difficulty": "js" },
-      { "id": "cf-protected", "label": "Cloudflare Protected", "difficulty": "antibot" },
-      { "id": "ecom-hard", "label": "Hard E-Commerce WAF", "difficulty": "stealth" }
+      {
+        "id": "static-docs",
+        "label": "Static Docs (HTML)",
+        "difficulty": "static"
+      },
+      {
+        "id": "spa-dynamic",
+        "label": "React/Next SPA (JS)",
+        "difficulty": "js"
+      },
+      {
+        "id": "cf-protected",
+        "label": "Cloudflare Protected",
+        "difficulty": "antibot"
+      },
+      {
+        "id": "ecom-hard",
+        "label": "Hard E-Commerce WAF",
+        "difficulty": "stealth"
+      }
+    ],
+    "liveProviders": [
+      "firecrawl",
+      "jina-reader",
+      "scrapingbee",
+      "tavily"
     ]
   },
   "results": {
     "firecrawl": {
-      "successRate": { "static": 99.6, "js": 98.4, "antibot": 91.2, "stealth": 78.5 },
-      "p50LatencyMs": 1450,
-      "p95LatencyMs": 3900,
-      "markdownScore": 9.6
+      "successRate": {
+        "static": 100.0,
+        "js": 100.0,
+        "antibot": 100.0,
+        "stealth": 0.0
+      },
+      "p50LatencyMs": 6068,
+      "p95LatencyMs": 6147,
+      "markdownScore": 9.7,
+      "source": "live",
+      "avgTokensPerPage": 2608
     },
     "bright-data": {
-      "successRate": { "static": 99.8, "js": 99.2, "antibot": 98.6, "stealth": 96.4 },
+      "successRate": {
+        "static": 99.8,
+        "js": 99.2,
+        "antibot": 98.6,
+        "stealth": 96.4
+      },
       "p50LatencyMs": 2800,
       "p95LatencyMs": 7200,
       "markdownScore": 8.9
     },
     "apify": {
-      "successRate": { "static": 99.5, "js": 98.5, "antibot": 93.0, "stealth": 85.2 },
+      "successRate": {
+        "static": 99.5,
+        "js": 98.5,
+        "antibot": 93.0,
+        "stealth": 85.2
+      },
       "p50LatencyMs": 3100,
       "p95LatencyMs": 8400,
       "markdownScore": 9.2
     },
     "zenrows": {
-      "successRate": { "static": 99.5, "js": 98.1, "antibot": 96.8, "stealth": 93.1 },
+      "successRate": {
+        "static": 99.5,
+        "js": 98.1,
+        "antibot": 96.8,
+        "stealth": 93.1
+      },
       "p50LatencyMs": 2350,
       "p95LatencyMs": 6100,
       "markdownScore": 8.7
     },
     "scrapingbee": {
-      "successRate": { "static": 99.4, "js": 97.9, "antibot": 94.5, "stealth": 89.0 },
-      "p50LatencyMs": 2600,
-      "p95LatencyMs": 6800,
-      "markdownScore": 8.6
+      "successRate": {
+        "static": 100.0,
+        "js": 100.0,
+        "antibot": 100.0,
+        "stealth": 0.0
+      },
+      "p50LatencyMs": 8725,
+      "p95LatencyMs": 9834,
+      "markdownScore": 9.5,
+      "avgTokensPerPage": 2588,
+      "source": "live"
     },
     "oxylabs": {
-      "successRate": { "static": 99.8, "js": 99.0, "antibot": 97.9, "stealth": 95.1 },
+      "successRate": {
+        "static": 99.8,
+        "js": 99.0,
+        "antibot": 97.9,
+        "stealth": 95.1
+      },
       "p50LatencyMs": 2950,
       "p95LatencyMs": 7400,
       "markdownScore": 8.8
     },
     "scraperapi": {
-      "successRate": { "static": 99.3, "js": 97.2, "antibot": 94.0, "stealth": 87.5 },
+      "successRate": {
+        "static": 99.3,
+        "js": 97.2,
+        "antibot": 94.0,
+        "stealth": 87.5
+      },
       "p50LatencyMs": 3200,
       "p95LatencyMs": 8900,
       "markdownScore": 8.3
     },
     "jina-reader": {
-      "successRate": { "static": 99.2, "js": 94.8, "antibot": 72.0, "stealth": 41.0 },
-      "p50LatencyMs": 920,
-      "p95LatencyMs": 2400,
-      "markdownScore": 9.4
+      "successRate": {
+        "static": 100.0,
+        "js": 50.0,
+        "antibot": 100.0,
+        "stealth": 0.0
+      },
+      "p50LatencyMs": 6589,
+      "p95LatencyMs": 6936,
+      "markdownScore": 9.7,
+      "avgTokensPerPage": 3082,
+      "source": "live"
     },
     "tavily": {
-      "successRate": { "static": 99.1, "js": 95.5, "antibot": 79.5, "stealth": 54.0 },
-      "p50LatencyMs": 1150,
-      "p95LatencyMs": 2950,
-      "markdownScore": 9.1
+      "successRate": {
+        "static": 100.0,
+        "js": 100.0,
+        "antibot": 100.0,
+        "stealth": 0.0
+      },
+      "p50LatencyMs": 5826,
+      "p95LatencyMs": 6271,
+      "markdownScore": 9.5,
+      "avgTokensPerPage": 1785,
+      "source": "live"
     },
     "soax": {
-      "successRate": { "static": 99.4, "js": 97.5, "antibot": 95.2, "stealth": 90.4 },
+      "successRate": {
+        "static": 99.4,
+        "js": 97.5,
+        "antibot": 95.2,
+        "stealth": 90.4
+      },
       "p50LatencyMs": 2700,
       "p95LatencyMs": 6900,
       "markdownScore": 7.9
     },
     "zyte": {
-      "successRate": { "static": 99.7, "js": 98.9, "antibot": 97.4, "stealth": 94.2 },
+      "successRate": {
+        "static": 99.7,
+        "js": 98.9,
+        "antibot": 97.4,
+        "stealth": 94.2
+      },
       "p50LatencyMs": 2500,
       "p95LatencyMs": 6400,
       "markdownScore": 8.5
     },
     "crawl4ai-self-hosted": {
-      "successRate": { "static": 99.5, "js": 96.8, "antibot": 84.0, "stealth": 63.5 },
+      "successRate": {
+        "static": 99.5,
+        "js": 96.8,
+        "antibot": 84.0,
+        "stealth": 63.5
+      },
       "p50LatencyMs": 1650,
       "p95LatencyMs": 4500,
       "markdownScore": 9.3
     }
-  }
+  },
+  "liveRuns": [
+    {
+      "provider": "firecrawl",
+      "targetId": "antibot-botcheck",
+      "difficulty": "antibot",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 6147,
+      "approxTokens": 5668,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "firecrawl",
+      "targetId": "js-hn-front",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 6147,
+      "approxTokens": 3397,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "firecrawl",
+      "targetId": "js-quotes-spa",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5957,
+      "approxTokens": 376,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "firecrawl",
+      "targetId": "static-books",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5989,
+      "approxTokens": 2263,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "firecrawl",
+      "targetId": "static-python-docs",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5866,
+      "approxTokens": 1337,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "firecrawl",
+      "targetId": "stealth-g2-style",
+      "difficulty": "stealth",
+      "passed": false,
+      "statusCode": 200,
+      "reason": "empty_or_waf_stub",
+      "latencyMs": 7906,
+      "approxTokens": 0,
+      "markdownScore": 0.0
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "antibot-botcheck",
+      "difficulty": "antibot",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 6360,
+      "approxTokens": 5634,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "js-hn-front",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5689,
+      "approxTokens": 3698,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "js-quotes-spa",
+      "difficulty": "js",
+      "passed": false,
+      "statusCode": 200,
+      "reason": "missing_expected_content",
+      "latencyMs": 6819,
+      "approxTokens": 0,
+      "markdownScore": 0.0
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "static-books",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 6936,
+      "approxTokens": 2115,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "static-python-docs",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5784,
+      "approxTokens": 883,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "jina-reader",
+      "targetId": "stealth-g2-style",
+      "difficulty": "stealth",
+      "passed": false,
+      "statusCode": 200,
+      "reason": "empty_or_waf_stub",
+      "latencyMs": 20512,
+      "approxTokens": 0,
+      "markdownScore": 0.0
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "antibot-botcheck",
+      "difficulty": "antibot",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 9834,
+      "approxTokens": 5873,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "js-hn-front",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 8981,
+      "approxTokens": 2400,
+      "markdownScore": 8.6
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "js-quotes-spa",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 7740,
+      "approxTokens": 379,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "static-books",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 7308,
+      "approxTokens": 2608,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "static-python-docs",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 8469,
+      "approxTokens": 1682,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "scrapingbee",
+      "targetId": "stealth-g2-style",
+      "difficulty": "stealth",
+      "passed": false,
+      "statusCode": 0,
+      "reason": "http_0",
+      "latencyMs": 26592,
+      "approxTokens": 0,
+      "markdownScore": 0.0
+    },
+    {
+      "provider": "tavily",
+      "targetId": "antibot-botcheck",
+      "difficulty": "antibot",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5837,
+      "approxTokens": 5907,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "tavily",
+      "targetId": "js-hn-front",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5374,
+      "approxTokens": 936,
+      "markdownScore": 8.6
+    },
+    {
+      "provider": "tavily",
+      "targetId": "js-quotes-spa",
+      "difficulty": "js",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5816,
+      "approxTokens": 357,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "tavily",
+      "targetId": "static-books",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 5522,
+      "approxTokens": 846,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "tavily",
+      "targetId": "static-python-docs",
+      "difficulty": "static",
+      "passed": true,
+      "statusCode": 200,
+      "reason": "ok",
+      "latencyMs": 6271,
+      "approxTokens": 882,
+      "markdownScore": 9.7
+    },
+    {
+      "provider": "tavily",
+      "targetId": "stealth-g2-style",
+      "difficulty": "stealth",
+      "passed": false,
+      "statusCode": 200,
+      "reason": "empty_or_waf_stub",
+      "latencyMs": 6692,
+      "approxTokens": 0,
+      "markdownScore": 0.0
+    }
+  ]
 }
