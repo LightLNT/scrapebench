@@ -56,6 +56,20 @@ export interface BenchmarkMetric {
   p50LatencyMs: number;
   p95LatencyMs: number;
   markdownScore: number;
+  avgTokensPerPage?: number;
+  source?: string;
+}
+
+export interface LiveRunLog {
+  provider: string;
+  targetId: string;
+  difficulty: Difficulty;
+  passed: boolean;
+  statusCode: number;
+  reason: string;
+  latencyMs: number;
+  approxTokens: number;
+  markdownScore: number;
 }
 
 export interface CalculatorInput {
@@ -82,6 +96,8 @@ export interface CostResult {
 export const PROVIDERS = providersData as Provider[];
 export const BENCHMARKS = benchmarksData.results as Record<string, BenchmarkMetric>;
 export const BENCHMARK_META = benchmarksData.meta;
+export const LIVE_RUNS: LiveRunLog[] =
+  ((benchmarksData as Record<string, unknown>).liveRuns as LiveRunLog[]) ?? [];
 
 const AVG_TOKENS_PER_PAGE = 2500;
 

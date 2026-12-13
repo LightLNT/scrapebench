@@ -44,11 +44,11 @@ export default function RootLayout({
               <Link href="/#calculator" className="hover:text-white transition">
                 Calculator
               </Link>
+              <Link href="/benchmarks/" className="hover:text-white transition">
+                Benchmarks
+              </Link>
               <Link href="/compare/" className="hover:text-white transition">
                 66 Comparisons
-              </Link>
-              <Link href="/#methodology" className="hover:text-white transition">
-                Methodology
               </Link>
             </nav>
           </div>

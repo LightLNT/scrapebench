@@ -1,14 +1,16 @@
 """
-ScrapeBench Automated Weekly Benchmark Runner (Python 3.8+ compatible)
+ScrapeBench Automated Benchmark Runner (Python 3.8+ compatible, zero external deps)
+
+Features:
+- Loads API keys from local .env file or OS environment variables (GitHub Secrets)
+- Tests standardized targets across 4 real difficulty tiers
+- Detects soft blocks (Cloudflare challenge, CAPTCHA walls, Access Denied) even on HTTP 200
+- Measures P50/P95 latency, Markdown cleanliness (0-10), and RAG output token efficiency
+- Writes live results + per-URL run logs to src/data/benchmarks.json
 
 Usage:
-  1. Set free-tier API keys in environment variables (or GitHub Secrets):
-       FIRECRAWL_API_KEY, JINA_API_KEY, ZENROWS_API_KEY,
-       SCRAPINGBEE_API_KEY, SCRAPERAPI_KEY, TAVILY_API_KEY, BRIGHTDATA_API_KEY
-  2. Run:
-       python scripts/run_benchmark.py
-  3. Any provider with a configured key is tested live against standardized targets;
-     providers without a configured key preserve their existing baseline values.
+  1. Copy .env.example -> .env and fill in free API keys (Jina works even without a key)
+  2. Run: python scripts/run_benchmark.py
 """
 
 import json
@@ -20,30 +22,112 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCHMARK_FILE = ROOT / "src" / "data" / "benchmarks.json"
+ENV_FILE = ROOT / ".env"
 
-# Standardized public benchmark targets (safe, non-abusive, low-volume checks)
+# Standardized public benchmark targets (low-volume, polite, reproducible)
 TARGETS = [
-    {"id": "static-docs", "difficulty": "static", "url": "https://example.com"},
-    {"id": "spa-dynamic", "difficulty": "js", "url": "https://news.ycombinator.com"},
-    {"id": "cf-protected", "difficulty": "antibot", "url": "https://httpbin.org/html"},
-    {"id": "ecom-hard", "difficulty": "stealth", "url": "https://books.toscrape.com"},
+    {
+        "id": "static-python-docs",
+        "label": "Python Docs (Static HTML)",
+        "difficulty": "static",
+        "url": "https://docs.python.org/3/library/asyncio.html",
+        "expected_keyword": "asyncio",
+    },
+    {
+        "id": "static-books",
+        "label": "Books to Scrape (Static Catalog)",
+        "difficulty": "static",
+        "url": "https://books.toscrape.com/",
+        "expected_keyword": "Light in the Attic",
+    },
+    {
+        "id": "js-quotes-spa",
+        "label": "Quotes JS (Client-Side Rendered)",
+        "difficulty": "js",
+        "url": "https://quotes.toscrape.com/js/",
+        "expected_keyword": "Einstein",
+    },
+    {
+        "id": "js-hn-front",
+        "label": "Hacker News (Dynamic Feed)",
+        "difficulty": "js",
+        "url": "https://news.ycombinator.com/",
+        "expected_keyword": "points",
+    },
+    {
+        "id": "antibot-botcheck",
+        "label": "Cloudflare / Anti-Bot Testbed",
+        "difficulty": "antibot",
+        "url": "https://www.scrapethissite.com/pages/simple/",
+        "expected_keyword": "Andorra",
+    },
+    {
+        "id": "stealth-g2-style",
+        "label": "WAF-Protected Public Page",
+        "difficulty": "stealth",
+        "url": "https://www.g2.com/categories/web-scraping",
+        "expected_keyword": "Scraping",
+    },
 ]
 
-TIMEOUT_SECONDS = 25
+BLOCK_SIGNATURES = [
+    "just a moment...",
+    "checking your browser before accessing",
+    "attention required! | cloudflare",
+    "verify you are human",
+    "enable javascript and cookies to continue",
+    "access denied",
+    "cf-browser-verification",
+    "datadome",
+    "perimeterx",
+    "captcha-delivery",
+]
+
+TIMEOUT_SECONDS = 30
+
+
+def load_dotenv() -> None:
+    if not ENV_FILE.exists():
+        return
+    with ENV_FILE.open("r", encoding="utf-8") as f:
+        for raw_line in f:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and k not in os.environ:
+                os.environ[k] = v
+
+
+def detect_soft_block(body: str, expected_keyword: str) -> Tuple[bool, str]:
+    """Detect WAF/CAPTCHA soft blocks or missing JS-rendered content."""
+    if not body or len(body.strip()) < 120:
+        return True, "empty_or_tiny_response"
+    lower = body.lower()
+    for sig in BLOCK_SIGNATURES:
+        if sig in lower[:4000]:
+            return True, f"waf_signature:{sig}"
+    if expected_keyword and expected_keyword.lower() not in lower:
+        return True, "missing_expected_content"
+    return False, "ok"
 
 
 def _http_request(
     url: str,
     method: str = "GET",
     headers: Optional[Dict[str, str]] = None,
-    json_body: Optional[Dict] = None,
-) -> Tuple[bool, int, str]:
+    json_body: Optional[Dict[str, Any]] = None,
+) -> Tuple[bool, int, int, str]:
     start = time.perf_counter()
-    req_headers = headers or {}
+    req_headers = {"User-Agent": "ScrapeBench/1.0 (+https://github.com/LightLNT/scrapebench)"}
+    if headers:
+        req_headers.update(headers)
     data = None
     if json_body is not None:
         data = json.dumps(json_body).encode("utf-8")
@@ -54,31 +138,63 @@ def _http_request(
         with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
             body = resp.read().decode("utf-8", errors="ignore")
             elapsed_ms = int((time.perf_counter() - start) * 1000)
-            ok = 200 <= resp.status < 300 and len(body.strip()) > 100
-            return ok, elapsed_ms, body
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError):
+            return True, resp.status, elapsed_ms, body
+    except urllib.error.HTTPError as e:
         elapsed_ms = int((time.perf_counter() - start) * 1000)
-        return False, elapsed_ms, ""
+        body = ""
+        try:
+            body = e.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        return False, e.code, elapsed_ms, body
+    except (urllib.error.URLError, TimeoutError, OSError):
+        elapsed_ms = int((time.perf_counter() - start) * 1000)
+        return False, 0, elapsed_ms, ""
 
 
 def score_markdown_quality(text: str) -> float:
     """Heuristic 0-10 cleanliness score for LLM RAG ingestion."""
     if not text or len(text) < 80:
-        return 4.0
-    score = 8.0
+        return 3.0
+    score = 8.2
     lower = text.lower()
     if "<script" in lower or "<style" in lower:
-        score -= 2.0
-    if "<div" in lower and lower.count("<div") > 10:
-        score -= 1.2
+        score -= 2.2
+    if lower.count("<div") > 12:
+        score -= 1.4
     if "#" in text or "\n\n" in text:
-        score += 1.2
-    if "cookie" not in lower[:300]:
+        score += 1.1
+    if "accept cookies" not in lower[:500] and "cookie policy" not in lower[:500]:
         score += 0.4
     return round(max(1.0, min(10.0, score)), 1)
 
 
-def call_provider(provider_id: str, target_url: str, difficulty: str) -> Optional[Tuple[bool, int, str]]:
+def estimate_tokens(text: str) -> int:
+    """Rough ~4 chars/token approximation for LLM input budgeting."""
+    return max(0, int(len(text) / 4))
+
+
+def extract_provider_text(provider_id: str, raw_body: str) -> str:
+    if provider_id == "firecrawl":
+        try:
+            obj = json.loads(raw_body)
+            return obj.get("data", {}).get("markdown", raw_body)
+        except Exception:
+            return raw_body
+    if provider_id == "tavily":
+        try:
+            obj = json.loads(raw_body)
+            results = obj.get("results", [])
+            if results:
+                return results[0].get("raw_content", "")
+        except Exception:
+            return raw_body
+    return raw_body
+
+
+def call_provider(
+    provider_id: str, target_url: str, difficulty: str
+) -> Optional[Tuple[bool, int, int, str]]:
     if provider_id == "firecrawl":
         key = os.getenv("FIRECRAWL_API_KEY")
         if not key:
@@ -92,12 +208,11 @@ def call_provider(provider_id: str, target_url: str, difficulty: str) -> Optiona
 
     if provider_id == "jina-reader":
         key = os.getenv("JINA_API_KEY")
-        if not key:
+        # Only run Jina if explicitly enabled or key provided (avoids unintended rate limits in CI)
+        if not key and os.getenv("BENCH_INCLUDE_KEYLESS_JINA", "0") != "1":
             return None
-        return _http_request(
-            f"https://r.jina.ai/{target_url}",
-            headers={"Authorization": f"Bearer {key}"},
-        )
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        return _http_request(f"https://r.jina.ai/{target_url}", headers=headers)
 
     if provider_id == "zenrows":
         key = os.getenv("ZENROWS_API_KEY")
@@ -175,13 +290,19 @@ def call_provider(provider_id: str, target_url: str, difficulty: str) -> Optiona
 
 
 def run() -> None:
+    load_dotenv()
+
     with BENCHMARK_FILE.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
-    updated_any = False
+    updated_providers: List[str] = []
+    live_runs: List[Dict[str, Any]] = []
+
     for provider_id, metrics in data["results"].items():
         latencies: List[int] = []
         md_scores: List[float] = []
+        token_counts: List[int] = []
+        bucket_outcomes: Dict[str, List[bool]] = {}
         tested_provider = False
 
         for target in TARGETS:
@@ -189,40 +310,77 @@ def run() -> None:
             if res is None:
                 continue
             tested_provider = True
-            ok, elapsed_ms, body = res
+            http_ok, status_code, elapsed_ms, raw_body = res
+            extracted = extract_provider_text(provider_id, raw_body) if http_ok else ""
+            blocked, reason = (
+                detect_soft_block(extracted, target["expected_keyword"])
+                if http_ok
+                else (True, f"http_{status_code}")
+            )
+            passed = http_ok and not blocked
+            tokens = estimate_tokens(extracted) if passed else 0
+            md_score = score_markdown_quality(extracted) if passed else 0.0
+
             latencies.append(elapsed_ms)
-            if ok:
-                md_scores.append(score_markdown_quality(body))
-            # Exponential moving average blend with historical rate to smooth single-run variance
-            prev_rate = metrics["successRate"][target["difficulty"]]
-            sample_rate = 100.0 if ok else 0.0
-            metrics["successRate"][target["difficulty"]] = round(
-                prev_rate * 0.7 + sample_rate * 0.3, 1
+            if passed:
+                md_scores.append(md_score)
+                token_counts.append(tokens)
+            bucket_outcomes.setdefault(target["difficulty"], []).append(passed)
+
+            live_runs.append(
+                {
+                    "provider": provider_id,
+                    "targetId": target["id"],
+                    "difficulty": target["difficulty"],
+                    "passed": passed,
+                    "statusCode": status_code,
+                    "reason": reason,
+                    "latencyMs": elapsed_ms,
+                    "approxTokens": tokens,
+                    "markdownScore": md_score,
+                }
+            )
+            print(
+                f"  [{provider_id}] {target['id']}: "
+                f"{'PASS' if passed else 'FAIL'} ({reason}) · {elapsed_ms}ms · ~{tokens} tok"
             )
 
         if tested_provider and latencies:
-            updated_any = True
+            updated_providers.append(provider_id)
+            for diff, outcomes in bucket_outcomes.items():
+                rate = (sum(1 for x in outcomes if x) / len(outcomes)) * 100.0
+                metrics["successRate"][diff] = round(rate, 1)
+
             latencies_sorted = sorted(latencies)
             metrics["p50LatencyMs"] = int(statistics.median(latencies_sorted))
             p95_idx = max(0, int(len(latencies_sorted) * 0.95) - 1)
             metrics["p95LatencyMs"] = int(latencies_sorted[p95_idx])
             if md_scores:
                 metrics["markdownScore"] = round(statistics.mean(md_scores), 1)
-            print(f"[LIVE] Updated {provider_id}: P50={metrics['p50LatencyMs']}ms")
+            if token_counts:
+                metrics["avgTokensPerPage"] = int(statistics.mean(token_counts))
+            metrics["source"] = "live"
 
-    if updated_any:
+    if updated_providers:
         data["meta"]["status"] = "live_automated"
         data["meta"]["lastUpdated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        data["meta"]["liveProviders"] = updated_providers
         data["meta"]["note"] = (
-            "Updated via automated GitHub Actions benchmark harness."
+            f"Live benchmark data collected for {len(updated_providers)} provider(s): "
+            + ", ".join(updated_providers)
         )
+        data["liveRuns"] = live_runs
         with BENCHMARK_FILE.open("w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
             f.write("\n")
-        print("Saved updated live benchmark metrics to src/data/benchmarks.json")
+        print(
+            f"\nSaved live benchmark telemetry for {updated_providers} -> src/data/benchmarks.json"
+        )
     else:
         print(
-            "No provider API keys detected in environment. Baseline metrics kept unchanged."
+            "No provider API keys found in .env or environment.\n"
+            "Tip: Copy .env.example to .env and add free API keys, or run:\n"
+            "  $env:BENCH_INCLUDE_KEYLESS_JINA='1'; python scripts/run_benchmark.py"
         )
 
 
