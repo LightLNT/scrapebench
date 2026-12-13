@@ -1,0 +1,536 @@
+[
+  {
+    "id": "firecrawl",
+    "slug": "firecrawl",
+    "name": "Firecrawl",
+    "tagline": "AI-native URL-to-Markdown & structured JSON crawling API with MCP",
+    "category": "ai-native",
+    "website": "https://www.firecrawl.dev",
+    "affiliateUrl": "https://www.firecrawl.dev/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Claim 1,000 Free Credits",
+    "promoBadge": "Most Popular for RAG",
+    "pricingModel": "tiered-credits",
+    "freeTier": "1,000 credits (one-time / starter)",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": true,
+      "antiBotGrade": "High"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 1,
+      "antibot": 2,
+      "stealth": 5,
+      "jsonAddon": 4
+    },
+    "tiers": [
+      { "name": "Free", "monthlyPrice": 0, "includedUnits": 500 },
+      { "name": "Hobby", "monthlyPrice": 19, "includedUnits": 5000 },
+      { "name": "Standard", "monthlyPrice": 99, "includedUnits": 100000 },
+      { "name": "Growth", "monthlyPrice": 399, "includedUnits": 500000 },
+      { "name": "Scale", "monthlyPrice": 749, "includedUnits": 1000000 }
+    ],
+    "overagePer1kUnits": 0.9,
+    "pricingNotes": "1 credit/page for standard JS-rendered Markdown. Structured JSON extraction adds +4 credits/page (5x). Stealth/heavy anti-bot proxy actions consume up to 5 credits/page.",
+    "pros": [
+      "Cleanest out-of-the-box Markdown for LLMs and RAG",
+      "Official MCP server & native LangChain/LlamaIndex integrations",
+      "JS rendering included in base 1-credit scrape"
+    ],
+    "cons": [
+      "JSON schema extraction multiplies cost by 5x",
+      "Can get pricey at >500k pages/mo compared to raw proxy scrapers"
+    ],
+    "pythonSnippet": "from firecrawl import FirecrawlApp\n\napp = FirecrawlApp(api_key=\"fc-YOUR_API_KEY\")\nresult = app.scrape_url(\n    \"https://example.com\",\n    params={\"formats\": [\"markdown\"]}\n)\nprint(result[\"markdown\"][:500])"
+  },
+  {
+    "id": "bright-data",
+    "slug": "bright-data",
+    "name": "Bright Data Web Unlocker",
+    "tagline": "Enterprise anti-bot unlocker & scraping browser with pay-per-success billing",
+    "category": "enterprise-unlocker",
+    "website": "https://brightdata.com",
+    "affiliateUrl": "https://get.brightdata.com/YOUR_AFFILIATE_ID",
+    "ctaText": "Start Free Trial ($5 Credits)",
+    "promoBadge": "Highest Anti-Bot Success",
+    "pricingModel": "payg-per-1k",
+    "freeTier": "5,000 free credits / trial",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": true,
+      "antiBotGrade": "Enterprise"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 1,
+      "antibot": 1,
+      "stealth": 1.35,
+      "jsonAddon": 0.5
+    },
+    "tiers": [
+      { "name": "Pay-as-you-go", "monthlyPrice": 0, "includedUnits": 0, "ratePer1k": 1.5 },
+      { "name": "Growth", "monthlyPrice": 499, "includedUnits": 383000, "ratePer1k": 1.3 },
+      { "name": "Business", "monthlyPrice": 999, "includedUnits": 868000, "ratePer1k": 1.15 },
+      { "name": "Enterprise", "monthlyPrice": 1999, "includedUnits": 1900000, "ratePer1k": 1.05 }
+    ],
+    "overagePer1kUnits": 1.5,
+    "pricingNotes": "Pay-per-success model (~$1.50/1k PAYG, drops to ~$1.05–$1.30/1k on committed tiers). Handles CAPTCHAs, residential rotation, and TLS fingerprinting automatically without 25x–75x credit shocks.",
+    "pros": [
+      "Flat predictable pricing even on Akamai/Cloudflare/Amazon",
+      "Pay only for successful responses; official MCP server available",
+      "Massive 72M+ residential IP pool under the hood"
+    ],
+    "cons": [
+      "Overkill for simple static documentation sites",
+      "Dashboard has a steeper enterprise learning curve"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.post(\n    \"https://api.brightdata.com/request\",\n    headers={\"Authorization\": \"Bearer YOUR_API_TOKEN\"},\n    json={\n        \"zone\": \"web_unlocker1\",\n        \"url\": \"https://example.com\",\n        \"format\": \"raw\",\n        \"data_format\": \"markdown\"\n    }\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "apify",
+    "slug": "apify",
+    "name": "Apify",
+    "tagline": "Full-stack web scraping cloud & 4,000+ pre-built Actors with MCP support",
+    "category": "ai-native",
+    "website": "https://apify.com",
+    "affiliateUrl": "https://apify.com/?fpr=YOUR_AFFILIATE_ID",
+    "ctaText": "Get $5 Free Monthly Usage",
+    "promoBadge": "Best Actor Ecosystem",
+    "pricingModel": "payg-per-1k",
+    "freeTier": "$5/mo free platform credit",
+    "billsFailedRequests": true,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": true,
+      "antiBotGrade": "High"
+    },
+    "multipliers": {
+      "static": 0.4,
+      "js": 1.2,
+      "antibot": 2.4,
+      "stealth": 3.8,
+      "jsonAddon": 0.5
+    },
+    "tiers": [
+      { "name": "Free", "monthlyPrice": 0, "includedUnits": 2500, "ratePer1k": 2.0 },
+      { "name": "Starter", "monthlyPrice": 49, "includedUnits": 24500, "ratePer1k": 1.9 },
+      { "name": "Scale", "monthlyPrice": 199, "includedUnits": 115000, "ratePer1k": 1.65 },
+      { "name": "Business", "monthlyPrice": 999, "includedUnits": 700000, "ratePer1k": 1.35 }
+    ],
+    "overagePer1kUnits": 2.0,
+    "pricingNotes": "Prepaid usage model ($0.20–$0.30/Compute Unit + ~$7–8/GB residential proxies). Costs shown normalize Website Content Crawler & Playwright Actors per 1,000 pages including proxy bandwidth.",
+    "pros": [
+      "4,000+ ready-made scrapers (Amazon, LinkedIn, Google Maps, TikTok)",
+      "First-class MCP server & RAG Web Browser Actor",
+      "Monthly subscription converts 100% into flexible compute credits"
+    ],
+    "cons": [
+      "Compute-unit + proxy GB billing is harder to predict upfront",
+      "Heavy Playwright pages consume residential proxy bandwidth fast"
+    ],
+    "pythonSnippet": "from apify_client import ApifyClient\n\nclient = ApifyClient(\"apify_api_YOUR_TOKEN\")\nrun = client.actor(\"apify/website-content-crawler\").call(\n    run_input={\"startUrls\": [{\"url\": \"https://example.com\"}], \"maxCrawlPages\": 10}\n)\nfor item in client.dataset(run[\"defaultDatasetId\"]).iterate_items():\n    print(item.get(\"markdown\", \"\")[:300])"
+  },
+  {
+    "id": "zenrows",
+    "slug": "zenrows",
+    "name": "ZenRows",
+    "tagline": "Anti-bot bypass scraping API built for Cloudflare, DataDome & Akamai",
+    "category": "scraping-api",
+    "website": "https://www.zenrows.com",
+    "affiliateUrl": "https://www.zenrows.com/?via=YOUR_AFFILIATE_ID",
+    "ctaText": "Claim 1,000 Free Credits",
+    "promoBadge": "Strong Anti-Bot API",
+    "pricingModel": "tiered-credits",
+    "freeTier": "1,000–5,000 free trial credits",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": false,
+      "antiBotGrade": "Enterprise"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 5,
+      "antibot": 10,
+      "stealth": 25,
+      "jsonAddon": 2
+    },
+    "tiers": [
+      { "name": "Developer", "monthlyPrice": 69, "includedUnits": 250000 },
+      { "name": "Startup", "monthlyPrice": 129, "includedUnits": 1000000 },
+      { "name": "Business", "monthlyPrice": 299, "includedUnits": 3000000 },
+      { "name": "Scale", "monthlyPrice": 599, "includedUnits": 7500000 }
+    ],
+    "overagePer1kUnits": 0.15,
+    "pricingNotes": "Credit multipliers: Basic = 1x, JS Render = 5x, Premium Proxy = 10x, JS + Premium Proxy (Antibot) = 25x. Failed requests are never charged.",
+    "pros": [
+      "Very cheap for static HTML (down to ~$0.08–$0.28/1k)",
+      "Reliable Cloudflare/DataDome bypass with zero charge on failed calls",
+      "Supports response_type=markdown directly"
+    ],
+    "cons": [
+      "25x multiplier when combining JS rendering + residential proxies",
+      "Entry paid plans can jump quickly for high-concurrency protected sites"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.get(\n    \"https://api.zenrows.com/v1/\",\n    params={\n        \"apikey\": \"YOUR_ZENROWS_KEY\",\n        \"url\": \"https://example.com\",\n        \"js_render\": \"true\",\n        \"premium_proxy\": \"true\",\n        \"response_type\": \"markdown\"\n    }\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "scrapingbee",
+    "slug": "scrapingbee",
+    "name": "ScrapingBee",
+    "tagline": "Developer-friendly headless browser & rotating proxy scraping API",
+    "category": "scraping-api",
+    "website": "https://www.scrapingbee.com",
+    "affiliateUrl": "https://www.scrapingbee.com/?fpr=YOUR_AFFILIATE_ID",
+    "ctaText": "Start 1,000 Free Credits",
+    "promoBadge": "Clean Dev DX",
+    "pricingModel": "tiered-credits",
+    "freeTier": "1,000 free trial credits",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": false,
+      "antiBotGrade": "High"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 5,
+      "antibot": 25,
+      "stealth": 75,
+      "jsonAddon": 5
+    },
+    "tiers": [
+      { "name": "Freelance", "monthlyPrice": 49, "includedUnits": 250000 },
+      { "name": "Startup", "monthlyPrice": 99, "includedUnits": 1000000 },
+      { "name": "Business", "monthlyPrice": 249, "includedUnits": 3000000 },
+      { "name": "Business+", "monthlyPrice": 599, "includedUnits": 8000000 }
+    ],
+    "overagePer1kUnits": 0.12,
+    "pricingNotes": "Credit multipliers: No-JS = 1x, JS Rendering (default) = 5x, Premium Proxy + JS = 25x, Stealth Proxy + JS = 75x. Watch out for the 75x stealth tier on hard targets.",
+    "pros": [
+      "Super clean SDK, great docs, and AI extraction rules built in",
+      "Very affordable for basic & standard JS scraping",
+      "Only charges on successful 200/404 responses"
+    ],
+    "cons": [
+      "Stealth Proxy + JS burns 75 credits per single request",
+      "Default mode turns JS rendering ON (5x), catching beginners off guard"
+    ],
+    "pythonSnippet": "from scrapingbee import ScrapingBeeClient\n\nclient = ScrapingBeeClient(api_key=\"YOUR_API_KEY\")\nresp = client.get(\n    \"https://example.com\",\n    params={\"render_js\": \"true\", \"return_page_markdown\": \"true\"}\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "oxylabs",
+    "slug": "oxylabs",
+    "name": "Oxylabs Web Scraper API",
+    "tagline": "Enterprise web scraper API with AI-powered parsing & global proxy network",
+    "category": "enterprise-unlocker",
+    "website": "https://oxylabs.io",
+    "affiliateUrl": "https://oxylabs.io/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Claim Free Trial Credits",
+    "promoBadge": "Best for E-Commerce",
+    "pricingModel": "payg-per-1k",
+    "freeTier": "2,000 free trial results",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": true,
+      "antiBotGrade": "Enterprise"
+    },
+    "multipliers": {
+      "static": 0.75,
+      "js": 1.35,
+      "antibot": 1.8,
+      "stealth": 2.4,
+      "jsonAddon": 0.8
+    },
+    "tiers": [
+      { "name": "Micro", "monthlyPrice": 49, "includedUnits": 36000, "ratePer1k": 1.35 },
+      { "name": "Starter", "monthlyPrice": 99, "includedUnits": 80000, "ratePer1k": 1.24 },
+      { "name": "Advanced", "monthlyPrice": 249, "includedUnits": 225000, "ratePer1k": 1.1 },
+      { "name": "Scale", "monthlyPrice": 499, "includedUnits": 500000, "ratePer1k": 1.0 }
+    ],
+    "overagePer1kUnits": 1.35,
+    "pricingNotes": "Pay-per-result model starting around $0.75–$1.35/1k for basic targets, rising to ~$2.00–$3.00/1k for JS rendering + AI structured parsing on hard e-commerce targets.",
+    "pros": [
+      "Industry-leading parsers for Amazon, Google SERP, and e-commerce",
+      "Predictable per-result pricing without confusing 75x credit spikes",
+      "Strong SLA, MCP integration, and 100M+ residential IP pool"
+    ],
+    "cons": [
+      "Minimum entry commitment ($49/mo) higher than hobby tools",
+      "AI OxyCopilot parsing adds extra per-page cost"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.post(\n    \"https://realtime.oxylabs.io/v1/queries\",\n    auth=(\"USERNAME\", \"PASSWORD\"),\n    json={\"source\": \"universal\", \"url\": \"https://example.com\", \"render\": \"html\", \"markdown\": True}\n)\nprint(resp.json()[\"results\"][0][\"content\"][:500])"
+  },
+  {
+    "id": "scraperapi",
+    "slug": "scraperapi",
+    "name": "ScraperAPI",
+    "tagline": "Battle-tested proxy rotation & structured data scraping API",
+    "category": "scraping-api",
+    "website": "https://www.scraperapi.com",
+    "affiliateUrl": "https://www.scraperapi.com/?fp_ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Get 5,000 Free Credits",
+    "promoBadge": "High-Volume Classic",
+    "pricingModel": "tiered-credits",
+    "freeTier": "5,000 credits (7-day trial) + 1k/mo free",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": false,
+      "antiBotGrade": "High"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 10,
+      "antibot": 10,
+      "stealth": 25,
+      "jsonAddon": 4
+    },
+    "tiers": [
+      { "name": "Hobby", "monthlyPrice": 49, "includedUnits": 100000 },
+      { "name": "Startup", "monthlyPrice": 149, "includedUnits": 1000000 },
+      { "name": "Business", "monthlyPrice": 299, "includedUnits": 3000000 },
+      { "name": "Scaling", "monthlyPrice": 475, "includedUnits": 5000000 }
+    ],
+    "overagePer1kUnits": 0.15,
+    "pricingNotes": "Credit multipliers: Standard = 1x, JS Render = 10x, Ultra-Premium / Protected Domains = 25x–30x. Very cost-effective on Startup (1M credits) and Business (3M credits) plans.",
+    "pros": [
+      "Huge credit pools on Startup ($149 for 1M) & Business ($299 for 3M)",
+      "Async batch jobs and built-in Amazon/Google structured endpoints",
+      "Simple single-endpoint proxy API"
+    ],
+    "cons": [
+      "JS rendering is 10x (double ZenRows/ScrapingBee's 5x)",
+      "Less AI/MCP-native tooling than Firecrawl or Apify"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.get(\n    \"https://api.scraperapi.com/\",\n    params={\n        \"api_key\": \"YOUR_API_KEY\",\n        \"url\": \"https://example.com\",\n        \"render\": \"true\",\n        \"output_format\": \"markdown\"\n    }\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "jina-reader",
+    "slug": "jina-reader",
+    "name": "Jina Reader",
+    "tagline": "Ultra-fast URL-to-Markdown API billed strictly by output tokens",
+    "category": "ai-native",
+    "website": "https://jina.ai/reader",
+    "affiliateUrl": "https://jina.ai/reader/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Get 10M Free Tokens",
+    "promoBadge": "Cheapest for Static/Docs",
+    "pricingModel": "token-based",
+    "freeTier": "10M free tokens (~4,000 pages)",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": false,
+      "nativeMcp": true,
+      "antiBotGrade": "Medium"
+    },
+    "multipliers": {
+      "static": 1,
+      "js": 1.2,
+      "antibot": 2.5,
+      "stealth": 5,
+      "jsonAddon": 1.5
+    },
+    "tiers": [
+      { "name": "Free", "monthlyPrice": 0, "includedUnits": 10000000, "ratePer1M": 0.05 },
+      { "name": "Prototype ($50 pack)", "monthlyPrice": 50, "includedUnits": 1000000000, "ratePer1M": 0.05 },
+      { "name": "Production ($500 pack)", "monthlyPrice": 500, "includedUnits": 11000000000, "ratePer1M": 0.045 }
+    ],
+    "overagePer1kUnits": 0.125,
+    "pricingNotes": "Token-billed (~$0.05 per 1M tokens). Assuming an average webpage outputs ~2,500 Markdown tokens, effective cost is ~$0.125 per 1,000 pages—unbeatable for docs/blogs, though heavy WAF/Cloudflare targets may fail or need proxy pass-through.",
+    "pros": [
+      "10x–30x cheaper than credit-based APIs on clean docs, news & blogs",
+      "Zero friction: literally prepend https://r.jina.ai/ to any URL",
+      "10M free tokens out of the box"
+    ],
+    "cons": [
+      "Not designed for aggressive DataDome/Akamai/Amazon anti-bot walls",
+      "Output cost fluctuates wildly on huge 50k-token pages"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.get(\n    \"https://r.jina.ai/https://example.com\",\n    headers={\"Authorization\": \"Bearer jina_YOUR_KEY\"}\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "tavily",
+    "slug": "tavily",
+    "name": "Tavily Extract",
+    "tagline": "AI Agent search & real-time web extraction API built for RAG",
+    "category": "ai-native",
+    "website": "https://tavily.com",
+    "affiliateUrl": "https://tavily.com/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Claim 1,000 Free Credits/mo",
+    "promoBadge": "Search + Extract Combo",
+    "pricingModel": "tiered-credits",
+    "freeTier": "1,000 free credits/month",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": false,
+      "nativeMcp": true,
+      "antiBotGrade": "Medium"
+    },
+    "multipliers": {
+      "static": 0.2,
+      "js": 0.4,
+      "antibot": 1.0,
+      "stealth": 2.0,
+      "jsonAddon": 1.0
+    },
+    "tiers": [
+      { "name": "Researcher (Free)", "monthlyPrice": 0, "includedUnits": 1000 },
+      { "name": "Project", "monthlyPrice": 30, "includedUnits": 4000 },
+      { "name": "Bootstrap", "monthlyPrice": 100, "includedUnits": 15000 },
+      { "name": "Growth", "monthlyPrice": 500, "includedUnits": 100000 }
+    ],
+    "overagePer1kUnits": 8.0,
+    "pricingNotes": "Extract endpoint bills 1 credit per 5 basic URLs (0.2 credit/page) or 2 credits per 5 advanced URLs (0.4 credit/page). Combined with AI search it is ideal for agentic research loops.",
+    "pros": [
+      "Unified Search + Extract API purpose-built for AI Agents",
+      "Generous 1,000 credits/mo recurring free tier",
+      "Native LangGraph, CrewAI, and MCP integration"
+    ],
+    "cons": [
+      "Higher per-credit cost ($5–$8/1k credits) if doing raw bulk scraping",
+      "Less specialized in bypassing hard e-commerce anti-bot walls"
+    ],
+    "pythonSnippet": "from tavily import TavilyClient\n\nclient = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresp = client.extract(urls=[\"https://example.com\"])\nprint(resp[\"results\"][0][\"raw_content\"][:500])"
+  },
+  {
+    "id": "soax",
+    "slug": "soax",
+    "name": "SOAX Web Data API",
+    "tagline": "Clean residential proxy & AI web scraper API with transparent GB pricing",
+    "category": "scraping-api",
+    "website": "https://soax.com",
+    "affiliateUrl": "https://soax.com/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Try SOAX ($1.99 Trial)",
+    "promoBadge": "Clean Residential Pool",
+    "pricingModel": "payg-per-1k",
+    "freeTier": "$1.99 starter trial",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": false,
+      "nativeJson": true,
+      "nativeMcp": false,
+      "antiBotGrade": "High"
+    },
+    "multipliers": {
+      "static": 0.6,
+      "js": 1.4,
+      "antibot": 2.0,
+      "stealth": 2.8,
+      "jsonAddon": 0.6
+    },
+    "tiers": [
+      { "name": "Starter", "monthlyPrice": 90, "includedUnits": 75000, "ratePer1k": 1.2 },
+      { "name": "Advanced", "monthlyPrice": 170, "includedUnits": 170000, "ratePer1k": 1.0 },
+      { "name": "Professional", "monthlyPrice": 460, "includedUnits": 550000, "ratePer1k": 0.84 }
+    ],
+    "overagePer1kUnits": 1.2,
+    "pricingNotes": "Strong residential/mobile IP network (~$2.20–$3.60/GB at scale). Ideal when pairing high-anonymity geo-targeted requests with structured e-commerce/SERP extraction.",
+    "pros": [
+      "Very high residential IP cleanliness & city/ASN geo-targeting",
+      "Competitive per-GB rates at mid-to-high scale",
+      "Works seamlessly as both raw proxy and managed Scraper API"
+    ],
+    "cons": [
+      "No generous permanent free tier",
+      "Requires minor post-processing for clean LLM Markdown"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.post(\n    \"https://scraping.soax.com/v1/scrape\",\n    headers={\"X-SOAX-API-Secret\": \"YOUR_SECRET\"},\n    json={\"url\": \"https://example.com\", \"render_js\": True}\n)\nprint(resp.text[:500])"
+  },
+  {
+    "id": "zyte",
+    "slug": "zyte",
+    "name": "Zyte API",
+    "tagline": "Adaptive AI anti-bot & automatic e-commerce/article schema extraction",
+    "category": "enterprise-unlocker",
+    "website": "https://www.zyte.com",
+    "affiliateUrl": "https://www.zyte.com/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Claim $5 Free Credit",
+    "promoBadge": "Auto-Adaptive Tiering",
+    "pricingModel": "payg-per-1k",
+    "freeTier": "$5 free credit (no credit card)",
+    "billsFailedRequests": false,
+    "features": {
+      "nativeMarkdown": false,
+      "nativeJson": true,
+      "nativeMcp": false,
+      "antiBotGrade": "Enterprise"
+    },
+    "multipliers": {
+      "static": 0.25,
+      "js": 1.2,
+      "antibot": 2.2,
+      "stealth": 3.5,
+      "jsonAddon": 1.0
+    },
+    "tiers": [
+      { "name": "Pay-as-you-go", "monthlyPrice": 0, "includedUnits": 0, "ratePer1k": 1.0 },
+      { "name": "Committed Scale", "monthlyPrice": 500, "includedUnits": 625000, "ratePer1k": 0.8 }
+    ],
+    "overagePer1kUnits": 1.0,
+    "pricingNotes": "Dynamic tiering (Tier 1–5) automatically adjusts cost based on target difficulty—from $0.13/1k on simple HTTP sites up to $3.50+/1k on heavily protected browser targets.",
+    "pros": [
+      "Zero wasted spend: automatically uses cheapest method that works",
+      "Created by the maintainers of Scrapy; world-class AI schema parser",
+      "True $0 minimum pay-as-you-go"
+    ],
+    "cons": [
+      "Final invoice varies dynamically based on target anti-bot tier",
+      "Less focused on LLM Markdown/MCP compared to Firecrawl"
+    ],
+    "pythonSnippet": "import requests\n\nresp = requests.post(\n    \"https://api.zyte.com/v1/extract\",\n    auth=(\"YOUR_ZYTE_KEY\", \"\"),\n    json={\"url\": \"https://example.com\", \"browserHtml\": True, \"article\": True}\n)\nprint(resp.json().get(\"article\", {}).get(\"articleBody\", \"\")[:500])"
+  },
+  {
+    "id": "crawl4ai-self-hosted",
+    "slug": "crawl4ai-self-hosted",
+    "name": "Crawl4AI (Self-Hosted + Proxy)",
+    "tagline": "Open-source Python LLM crawler + VPS + residential proxy break-even baseline",
+    "category": "self-hosted",
+    "website": "https://github.com/unclecode/crawl4ai",
+    "affiliateUrl": "https://proxyscrape.com/?ref=YOUR_AFFILIATE_ID",
+    "ctaText": "Get $3/GB Residential Proxies",
+    "promoBadge": "Self-Hosted Break-Even",
+    "pricingModel": "self-hosted",
+    "freeTier": "100% Open Source (MIT / Apache)",
+    "billsFailedRequests": true,
+    "features": {
+      "nativeMarkdown": true,
+      "nativeJson": true,
+      "nativeMcp": true,
+      "antiBotGrade": "Medium"
+    },
+    "multipliers": {
+      "static": 0,
+      "js": 0.15,
+      "antibot": 1.8,
+      "stealth": 4.2,
+      "jsonAddon": 0.4
+    },
+    "tiers": [
+      { "name": "VPS + Bandwidth Est.", "monthlyPrice": 20, "includedUnits": 0, "ratePer1k": 1.0 }
+    ],
+    "overagePer1kUnits": 1.0,
+    "pricingNotes": "Assumes a $20–$80/mo VPS (scaling with volume) + $0 proxy cost for static/friendly sites, OR residential proxy bandwidth (~0.6–1.4 MB/JS page @ $3/GB) + retry overhead on Cloudflare/Akamai sites. Excludes your DevOps engineering hours.",
+    "pros": [
+      "Unbeatable unit economics at >100k pages/mo on static & standard JS sites",
+      "Full data privacy, custom Playwright hooks, zero vendor lock-in",
+      "Pair with cheap residential proxies (ProxyScrape / Bright Data / SOAX) to slash bills"
+    ],
+    "cons": [
+      "You maintain headless browser crashes, memory leaks & WAF arms race",
+      "Hard Akamai/DataDome sites burn retries & residential proxy GBs quickly"
+    ],
+    "pythonSnippet": "import asyncio\nfrom crawl4ai import AsyncWebCrawler\n\nasync def main():\n    async with AsyncWebCrawler() as crawler:\n        result = await crawler.arun(url=\"https://example.com\")\n        print(result.markdown[:500])\n\nasyncio.run(main())"
+  }
+]
